@@ -1,7 +1,8 @@
 CC ?= cc
 CFLAGS ?= -O2 -Wall -Wextra
+PREFIX ?= /usr/local
 
-.PHONY: all clean
+.PHONY: all clean install
 all: qmac qlink
 
 qmac_sources := $(addprefix assembler/,cbuf.c cpy.c cross.c gen.c hdr.c lex.c main.c ops.c opt.c parse.c pass.c qmac.c scan.c sym.c)
@@ -16,6 +17,10 @@ assembler/%.o: assembler/%.c $(qmac_headers)
 
 qlink: linker/qlink.c includes/filename.h
 	$(CC) $(CPPFLAGS) -std=c11 $(CFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
+
+install: all
+	install -d "$(PREFIX)/bin"
+	install -m 755 qmac qlink "$(PREFIX)/bin"
 
 clean:
 	$(RM) qmac qlink $(qmac_objects)
