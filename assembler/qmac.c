@@ -1559,9 +1559,13 @@ static void lower_statement(Statement *stmt) {
       const char *dest = change_case(args.items[1], 0);
       Value immediate_value = operand_value(stmt, args.items[0] + 1);
       int64_t value = immediate_value.terms ? 128 : number(immediate_value);
-      if (immediate_value.terms && (same(base, "moveq") || same(base, "addq") || same(base, "subq")))
+      if (immediate_value.terms && (same(base, "addq") || same(base, "subq")))
         fail("%s requires an absolute immediate operand", base);
-      if (same(base, "moveq") && value >= 128 && value <= 255)
+      if (same(base, "moveq") && immediate_value.terms) {
+        /* MOVEQ embeds the relocatable byte in the low half of the opcode. */
+        add_fixup(stmt, immediate_value, 1, 1, 0, 0);
+        args.items[0] = "#0";
+      } else if (same(base, "moveq") && value >= 128 && value <= 255)
         args.items[0] = format("#%" PRId64, value - 256);
       if (*dest == 'd' && word_register(dest) &&
           (same(base, "and") || same(base, "or") || same(base, "cmp") ||
