@@ -708,6 +708,11 @@ int main(int argc, char **argv) {
         if (equal(arg, "-with")) {
             const char *requested = option_argument(argc, argv, &i);
             char *path = matching_input(requested);
+            if (!path) {
+                char *with_suffix = relative_path("", requested, "_link");
+                path = matching_input(with_suffix);
+                free(with_suffix);
+            }
             read_control(path ? path : requested, &options);
             free(path);
         } else if (equal(arg, "-prog") || equal(arg, "-o")) {
